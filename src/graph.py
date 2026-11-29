@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from collections import defaultdict
+from collections import defaultdict, deque
 from itertools import combinations
 from typing import Any
 
@@ -30,6 +30,8 @@ class UndirectedGraph:
         weight: float = 1.0,
         increment: bool = False,
     ) -> None:
+        if weight < 0:
+            raise ValueError("Edge weight cannot be negative.")
         if u == v:
             return
         self.add_node(u)
@@ -98,6 +100,33 @@ class UndirectedGraph:
     def get_label(self, node_id: str) -> str:
         attrs = self.node_attrs.get(node_id, {})
         return str(attrs.get("label", node_id))
+
+    def k_hop_subgraph(self, center: str, hops: int = 1) -> UndirectedGraph:
+        """Extracts an induced subgraph containing all nodes within `hops` of `center`."""
+        if not self.has_node(center):
+            raise KeyError(f"Center node {center!r} does not exist in graph '{self.name}'.")
+        if hops < 0:
+            raise ValueError("hops must be non-negative.")
+
+        visited: set[str] = {center}
+        queue: deque[tuple[str, int]] = deque([(center, 0)])
+        while queue:
+            current, dist = queue.popleft()
+            if dist >= hops:
+                continue
+            for neighbor in self._adj[current]:
+                if neighbor not in visited:
+                    visited.add(neighbor)
+                    queue.append((neighbor, dist + 1))
+
+        sub = UndirectedGraph(f"{self.name}-ego", weighted=self.weighted)
+        for nid in visited:
+            sub.add_node(nid, **self.node_attrs.get(nid, {}))
+        for u in visited:
+            for v, weight in self._adj[u].items():
+                if v in visited and u < v:
+                    sub.add_edge(u, v, weight=weight, increment=False)
+        return sub
 
     def to_networkx(self) -> Any:
         """Converts this custom graph into a NetworkX Graph for visualization or community analysis."""
