@@ -43,6 +43,12 @@ def bfs_shortest_path(graph: UndirectedGraph, start: str, goal: str) -> list[str
     return []
 
 
+def shortest_path_length(graph: UndirectedGraph, start: str, goal: str) -> int:
+    """Returns hop distance between start and goal, or -1 if unreachable."""
+    path = bfs_shortest_path(graph, start, goal)
+    return (len(path) - 1) if path else -1
+
+
 def format_bfs_path(graph: UndirectedGraph, path: list[str]) -> str:
     """Formats a node ID path into human-readable labels separated by arrows."""
     return " -> ".join(graph.get_label(node_id) for node_id in path)
@@ -55,6 +61,8 @@ def top_degree_nodes(
     weighted: bool = False,
 ) -> list[tuple[str, float | int]]:
     """Returns top_n nodes ranked by degree (or weighted degree), optionally filtered by node_type."""
+    if top_n <= 0:
+        return []
     candidates = graph.nodes(node_type=node_type)
     scored: list[tuple[str, float | int]] = []
 
@@ -230,6 +238,11 @@ def rank_advisors(
     hierarchy_decay: float = 0.5,
 ) -> list[tuple[Academician, float, list[str]]]:
     """Scores and ranks academicians against target interest fields (supports optional taxonomy)."""
+    if top_n <= 0:
+        return []
+    if not (0.0 < hierarchy_decay <= 1.0):
+        raise ValueError("hierarchy_decay must be in (0.0, 1.0].")
+
     normalized_targets = {f.strip() for f in interest_fields if f and f.strip()}
     if not normalized_targets:
         return []
