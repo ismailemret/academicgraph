@@ -13,6 +13,7 @@ from src.algorithms import (
     jaccard_similarity,
     overlap_similarity,
     rank_advisors,
+    shortest_path_length,
     top_degree_nodes,
 )
 from src.graph import AcademicNetwork, UndirectedGraph
@@ -177,6 +178,30 @@ class TestAcademicNetwork(unittest.TestCase):
         comm_report = detect_academic_communities(self.network.acad_similarity_graph, method="louvain")
         self.assertGreaterEqual(comm_report["total_communities"], 2)
         self.assertGreaterEqual(comm_report["cross_university_communities"], 1)
+
+    def test_k_hop_subgraph_and_negative_weight_guard(self) -> None:
+        ego_1 = self.network.acad_similarity_graph.k_hop_subgraph("acad_1", hops=1)
+        self.assertEqual(ego_1.node_count(), 2)
+        self.assertEqual(ego_1.edge_count(), 1)
+        self.assertTrue(ego_1.has_edge("acad_1", "acad_2"))
+
+        with self.assertRaises(ValueError):
+            ego_1.add_edge("acad_1", "acad_2", weight=-0.5)
+
+    def test_shortest_path_length_and_ranking_guards(self) -> None:
+        g1 = self.network.acad_field_graph
+        self.assertEqual(
+            shortest_path_length(g1, AcademicNetwork.acad_key("acad_1"), AcademicNetwork.acad_key("acad_3")),
+            4,
+        )
+        self.assertEqual(
+            shortest_path_length(g1, AcademicNetwork.acad_key("acad_1"), AcademicNetwork.acad_key("acad_4")),
+            -1,
+        )
+        self.assertEqual(top_degree_nodes(g1, top_n=0), [])
+        self.assertEqual(rank_advisors(self.sample_academicians, ["Machine Learning"], top_n=0), [])
+        with self.assertRaises(ValueError):
+            rank_advisors(self.sample_academicians, ["Machine Learning"], hierarchy_decay=1.5)
 
 
 if __name__ == "__main__":
