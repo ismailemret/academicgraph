@@ -175,6 +175,34 @@ def load_academicians(
     return output, report
 
 
+def load_field_hierarchy(path: str | Path = "data/field_hierarchy.json") -> dict[str, list[str]]:
+    """
+    Bonus (Alan Hiyerarsisi): data/field_hierarchy.json dosyasini okur ve
+    her alt alan icin ust kategori zincirini (child -> [parent, root]) dondurur.
+    Dosya yoksa bos sozluk dondurur (geriye donuk uyumluluk).
+    """
+    file_path = Path(path)
+    if not file_path.exists():
+        return {}
+
+    with file_path.open("r", encoding="utf-8-sig") as f:
+        payload = json.load(f)
+
+    taxonomy = payload.get("taxonomy", {})
+    ancestors_map: dict[str, list[str]] = {}
+
+    for root_domain, branches in taxonomy.items():
+        ancestors_map.setdefault(root_domain, [])
+        if isinstance(branches, dict):
+            for branch, leaves in branches.items():
+                ancestors_map[branch] = [root_domain]
+                if isinstance(leaves, list):
+                    for leaf in leaves:
+                        ancestors_map[leaf] = [branch, root_domain]
+
+    return ancestors_map
+
+
 if __name__ == "__main__":
     records, rep = load_academicians("data/processed/academicians.json", as_models=False)
     print(f"Yuklenen ornek kayit: {records[0] if records else 'Yok'}")
