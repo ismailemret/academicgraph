@@ -1,0 +1,98 @@
+{
+  "metadata": {
+    "description": "Hierarchical taxonomy of Computer Science / Computer Engineering research fields for semantic similarity bonus.",
+    "version": "1.0"
+  },
+  "taxonomy": {
+    "Artificial Intelligence": {
+      "Machine Learning": [
+        "Deep Learning",
+        "Reinforcement Learning",
+        "Transfer Learning",
+        "Federated Learning",
+        "Graph Neural Networks"
+      ],
+      "Computer Vision": [
+        "Image Processing",
+        "Object Detection",
+        "Image Segmentation",
+        "Medical Image Analysis",
+        "Computer Vision And Pattern Recognition"
+      ],
+      "Natural Language Processing": [
+        "Large Language Models",
+        "Machine Translation",
+        "Text Mining",
+        "Speech Recognition",
+        "Computational Linguistics"
+      ],
+      "Robotics": [
+        "Autonomous Systems",
+        "Swarm Robotics",
+        "Control Systems",
+        "Computer-Aided Design"
+      ]
+    },
+    "Systems and Networking": {
+      "Computer Networks": [
+        "Wireless Networks",
+        "Internet of Things",
+        "Software-Defined Networking",
+        "5G and Mobile Communications"
+      ],
+      "Distributed Systems": [
+        "Cloud Computing",
+        "Edge Computing",
+        "High-Performance Computing",
+        "Parallel Computing"
+      ],
+      "Computer Architecture": [
+        "Embedded Systems",
+        "VLSI Design",
+        "Hardware Security",
+        "Operating Systems"
+      ]
+    },
+    "Security and Privacy": {
+      "Cybersecurity": [
+        "Cryptography",
+        "Network Security",
+        "Malware Analysis",
+        "Intrusion Detection",
+        "Privacy-Preserving Computing"
+      ]
+    },
+    "Data and Software Engineering": {
+      "Data Science": [
+        "Data Mining",
+        "Big Data",
+        "Database Systems",
+        "Information Retrieval"
+      ],
+      "Software Engineering": [
+        "Software Testing",
+        "Formal Verification",
+        "DevOps",
+        "Human-Computer Interaction"
+      ]
+    },
+    "Theory and Scientific Computing": {
+      "Algorithms and Theory": [
+        "Computational Complexity",
+        "Graph Theory",
+        "Combinatorial Optimization",
+        "Quantum Computing"
+      ],
+      "Bioinformatics": [
+        "Computational Biology",
+        "Genomics",
+        "Biomedical Informatics"
+      ],
+      "Computer Graphics": [
+        "Virtual Reality",
+        "Augmented Reality",
+        "3D Reconstruction"
+      ]
+    }
+  }
+}
