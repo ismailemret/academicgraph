@@ -7,9 +7,19 @@ from collections import deque
 from typing import Any, Dict, List, Optional
 
 
+_TR_ASCII_MAP = str.maketrans({
+    "\u00e7": "c", "\u00c7": "c",
+    "\u011f": "g", "\u011e": "g",
+    "\u0131": "i", "\u0130": "i",
+    "\u00f6": "o", "\u00d6": "o",
+    "\u015f": "s", "\u015e": "s",
+    "\u00fc": "u", "\u00dc": "u",
+})
+
+
 def _norm(text: str) -> str:
-    """Normalize text by trimming, lowercasing, and collapsing whitespace."""
-    return " ".join(text.strip().lower().split())
+    """Normalize text by folding Turkish characters, lowercasing, and collapsing whitespace."""
+    return " ".join(text.translate(_TR_ASCII_MAP).strip().lower().split())
 
 
 class QueryEngine:
@@ -37,7 +47,7 @@ class QueryEngine:
         self._acad_by_name: Dict[str, Any] = {}
         self._acad_by_id: Dict[str, Any] = {}
         for acad in academicians:
-            aid = self._get_attr(acad, "id")
+            aid = (self._get_attr(acad, "acad_id") or self._get_attr(acad, "id"))
             name = self._get_attr(acad, "name")
             if aid:
                 self._acad_by_id[aid] = acad
@@ -60,7 +70,10 @@ class QueryEngine:
     def _neighbors(self, graph: Any, node: str) -> Dict[str, float]:
         """Return adjacent nodes and edge weights from a graph instance."""
         if hasattr(graph, "get_neighbors"):
-            res = graph.get_neighbors(node)
+            try:
+                res = graph.get_neighbors(node)
+            except KeyError:
+                return {}
             if isinstance(res, dict):
                 return res
             return {n: 1.0 for n in res}
@@ -106,7 +119,7 @@ class QueryEngine:
             if any(_norm(f) == target for f in fields):
                 results.append(
                     {
-                        "id": self._get_attr(acad, "id"),
+                        "id": (self._get_attr(acad, "acad_id") or self._get_attr(acad, "id")),
                         "name": self._get_attr(acad, "name"),
                         "title": self._get_attr(acad, "title"),
                         "university": self._get_attr(acad, "university"),
@@ -121,7 +134,7 @@ class QueryEngine:
         if not acad:
             return None
         return {
-            "id": self._get_attr(acad, "id"),
+            "id": (self._get_attr(acad, "acad_id") or self._get_attr(acad, "id")),
             "name": self._get_attr(acad, "name"),
             "title": self._get_attr(acad, "title"),
             "university": self._get_attr(acad, "university"),
@@ -137,7 +150,7 @@ class QueryEngine:
             if self._resolve_university(uni) == target:
                 results.append(
                     {
-                        "id": self._get_attr(acad, "id"),
+                        "id": (self._get_attr(acad, "acad_id") or self._get_attr(acad, "id")),
                         "name": self._get_attr(acad, "name"),
                         "title": self._get_attr(acad, "title"),
                         "department": self._get_attr(acad, "department"),
@@ -164,8 +177,8 @@ class QueryEngine:
             return [start_label]
 
         nodes = set(self._nodes(self.bipartite_graph))
-        start_node = start_label if start_label in nodes else self._get_attr(src_acad, "id")
-        goal_node = goal_label if goal_label in nodes else self._get_attr(dst_acad, "id")
+        start_node = start_label if start_label in nodes else (self._get_attr(src_acad, "acad_id") or self._get_attr(src_acad, "id"))
+        goal_node = goal_label if goal_label in nodes else (self._get_attr(dst_acad, "acad_id") or self._get_attr(dst_acad, "id"))
         if start_node not in nodes or goal_node not in nodes:
             return None
 
@@ -258,12 +271,12 @@ class QueryEngine:
         if not target:
             return None
 
-        target_id = self._get_attr(target, "id")
+        target_id = (self._get_attr(target, "acad_id") or self._get_attr(target, "id"))
         target_fields = set(self._get_attr(target, "fields", []))
         scored = []
 
         for other in self.academicians:
-            other_id = self._get_attr(other, "id")
+            other_id = (self._get_attr(other, "acad_id") or self._get_attr(other, "id"))
             if other_id == target_id:
                 continue
             other_fields = set(self._get_attr(other, "fields", []))

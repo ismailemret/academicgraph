@@ -19,9 +19,12 @@ def _safe_filename(text: str) -> str:
 
 def _to_nx_graph(custom_graph: Any) -> nx.Graph:
     """Convert a custom undirected graph or adjacency dict into an nx.Graph for rendering."""
+    if hasattr(custom_graph, "to_networkx"):
+        return custom_graph.to_networkx()
     g = nx.Graph()
-    if hasattr(custom_graph, "adj"):
-        for u, neighbors in custom_graph.adj.items():
+    adj_map = getattr(custom_graph, "_adj", None) or getattr(custom_graph, "adj", None)
+    if isinstance(adj_map, dict):
+        for u, neighbors in adj_map.items():
             g.add_node(u)
             if isinstance(neighbors, dict):
                 for v, w in neighbors.items():
