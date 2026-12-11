@@ -188,7 +188,7 @@ def load_field_hierarchy(path: str | Path = "data/field_hierarchy.json") -> dict
     with file_path.open("r", encoding="utf-8-sig") as f:
         payload = json.load(f)
 
-    taxonomy = payload.get("taxonomy", {})
+    taxonomy = payload.get("taxonomy", payload) if isinstance(payload, dict) else {}
     ancestors_map: dict[str, list[str]] = {}
 
     for root_domain, branches in taxonomy.items():
