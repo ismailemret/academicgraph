@@ -1,99 +1,219 @@
 {
-  "metadata": {
-    "description": "Hierarchical taxonomy of Computer Science / Computer Engineering research fields for semantic similarity bonus.",
-    "version": "1.0"
-  },
+  "description": "Computer Science research field hierarchy for semantic advisor matching",
   "taxonomy": {
     "Artificial Intelligence": {
-      "Machine Learning": [
-        "Deep Learning",
-        "Reinforcement Learning",
-        "Transfer Learning",
-        "Federated Learning",
-        "Graph Neural Networks"
-      ],
+      "Machine Learning": {
+        "Deep Learning": [
+          "AI In Cancer Detection",
+          "Advanced Malware Detection Techniques",
+          "Anomaly Detection Techniques And Applications",
+          "Brain Tumor Detection And Classification",
+          "Digital Media Forensic Detection",
+          "Distributed Sensor Networks And Detection Algorithms",
+          "Domain Adaptation and Few-Shot Learning",
+          "Generative Adversarial Networks And Image Synthesis",
+          "Hate Speech And Cyberbullying Detection",
+          "Image And Object Detection Techniques",
+          "Infrared Target Detection Methodologies",
+          "Medical Image Segmentation Techniques",
+          "Spam And Phishing Detection",
+          "Visual Attention And Saliency Detection"
+        ],
+        "Advanced Clustering Algorithms Research": [],
+        "Advanced Graph Neural Networks": [],
+        "Advanced Neural Network Applications": [],
+        "Adversarial Robustness In Machine Learning": [],
+        "Bayesian Methods And Mixture Models": [],
+        "Bayesian Modeling And Causal Inference": [],
+        "Blockchain Technology In Education And Learning": [],
+        "Context-aware Activity Recognition Systems": [],
+        "Data Mining And Machine Learning Applications": [],
+        "Educational Technology And E-learning": [],
+        "Emotion And Mood Recognition": [],
+        "Explainable Artificial Intelligence XAI": [],
+        "Face And Expression Recognition": [],
+        "Face Recognition And Analysis": [],
+        "Gaussian Processes And Bayesian Inference": [],
+        "Hand Gesture Recognition Systems": [],
+        "Handwritten Text Recognition Techniques": [],
+        "Human Pose And Action Recognition": [],
+        "Image Retrieval and Classification Techniques": [],
+        "Imbalanced Data Classification Techniques": [],
+        "Intelligent Tutoring Systems And Adaptive Learning": [],
+        "Machine Learning And Algorithms": [],
+        "Machine Learning And Data Classification": [],
+        "Machine Learning And ELM": [],
+        "Machine Learning In Healthcare": [],
+        "Multimodal Machine Learning Applications": [],
+        "Neural Networks And Applications": [],
+        "Neural Networks And Reservoir Computing": [],
+        "Online Learning And Analytics": [],
+        "Reinforcement Learning In Robotics": [],
+        "Remote-sensing Image Classification": [],
+        "Speech Recognition And Synthesis": [],
+        "Teaching And Learning Programming": [],
+        "Text And Document Classification Technologies": [],
+        "Wireless Signal Modulation Classification": []
+      },
       "Computer Vision": [
-        "Image Processing",
-        "Object Detection",
-        "Image Segmentation",
-        "Medical Image Analysis",
-        "Computer Vision And Pattern Recognition"
+        "3D Shape Modeling And Analysis",
+        "Advanced Image Processing Techniques",
+        "Advanced Image and Video Retrieval Techniques",
+        "Advanced Multi-objective Optimization Algorithms",
+        "Advanced Vision And Imaging",
+        "Biometric Identification And Security",
+        "Chaos-based Image/signal Encryption",
+        "Computer Graphics And Visualization Techniques",
+        "Data Visualization And Analytics",
+        "Digital Media And Visual Art",
+        "Face And Expression Recognition",
+        "Face Recognition And Analysis",
+        "Generative Adversarial Networks And Image Synthesis",
+        "Image And Object Detection Techniques",
+        "Image And Signal Denoising Methods",
+        "Image And Video Quality Assessment",
+        "Image Enhancement Techniques",
+        "Image Processing And 3D Reconstruction",
+        "Image Retrieval and Classification Techniques",
+        "Medical Image Segmentation Techniques",
+        "Remote-sensing Image Classification",
+        "Satellite Image Processing And Photogrammetry",
+        "Usability And User Interface Design",
+        "Video Analysis And Summarization",
+        "Video Coding And Compression Technologies",
+        "Video Surveillance And Tracking Methods",
+        "Visual Attention And Saliency Detection"
       ],
       "Natural Language Processing": [
-        "Large Language Models",
-        "Machine Translation",
-        "Text Mining",
-        "Speech Recognition",
-        "Computational Linguistics"
-      ],
-      "Robotics": [
-        "Autonomous Systems",
-        "Swarm Robotics",
-        "Control Systems",
-        "Computer-Aided Design"
+        "Advanced Text Analysis Techniques",
+        "Context-aware Activity Recognition Systems",
+        "Handwritten Text Recognition Techniques",
+        "Hate Speech And Cyberbullying Detection",
+        "Natural Language Processing Techniques",
+        "Sentiment Analysis And Opinion Mining",
+        "Speech And Audio Processing",
+        "Speech And Dialogue Systems",
+        "Speech Recognition And Synthesis",
+        "Text And Document Classification Technologies",
+        "Topic Modeling"
       ]
     },
-    "Systems and Networking": {
-      "Computer Networks": [
-        "Wireless Networks",
-        "Internet of Things",
-        "Software-Defined Networking",
-        "5G and Mobile Communications"
-      ],
-      "Distributed Systems": [
-        "Cloud Computing",
-        "Edge Computing",
-        "High-Performance Computing",
-        "Parallel Computing"
-      ],
-      "Computer Architecture": [
-        "Embedded Systems",
-        "VLSI Design",
-        "Hardware Security",
-        "Operating Systems"
+    "Systems & Networking": {
+      "Networks & Security": {
+        "Network Security": [
+          "Advanced Authentication Protocols Security",
+          "Biometric Identification And Security",
+          "Blockchain Technology Applications And Security",
+          "Cloud Data Security Solutions",
+          "Cryptographic Implementations And Security",
+          "Cryptography And Data Security",
+          "Information And Cyber Security",
+          "Network Security and Intrusion Detection",
+          "Physical Unclonable Functions Pufs And Hardware Security",
+          "Privacy-preserving Technologies In Data",
+          "Security And Verification In Computing",
+          "Security In Wireless Sensor Networks",
+          "User Authentication And Security Systems"
+        ],
+        "Cryptography": [
+          "Cryptographic Implementations And Security",
+          "Cryptography And Data Security",
+          "Cryptography And Residue Arithmetic"
+        ],
+        "Advanced Graph Neural Networks": [],
+        "Advanced Neural Network Applications": [],
+        "Blockchain Technology In Education And Learning": [],
+        "Cognitive Computing And Networks": [],
+        "Cognitive Radio Networks And Spectrum Sensing": [],
+        "Cooperative Communication And Network Coding": [],
+        "Distributed Sensor Networks And Detection Algorithms": [],
+        "Energy Efficient Wireless Sensor Networks": [],
+        "Generative Adversarial Networks And Image Synthesis": [],
+        "Interconnection Networks And Systems": [],
+        "Iot And Edge/fog Computing": [],
+        "Mobile Ad Hoc Networks": [],
+        "Network Packet Processing And Optimization": [],
+        "Network Time Synchronization Technologies": [],
+        "Network Traffic and Congestion Control": [],
+        "Neural Networks And Applications": [],
+        "Neural Networks And Reservoir Computing": [],
+        "Opportunistic And Delay-tolerant Networks": [],
+        "Peer-to-peer Network Technologies": [],
+        "Software-defined Networks And 5G": [],
+        "Target Tracking And Data Fusion In Sensor Networks": [],
+        "Wireless Communication Networks Research": [],
+        "Wireless Networks And Protocols": [],
+        "Wireless Sensor Networks For Data Analysis": [],
+        "Wireless Signal Modulation Classification": []
+      },
+      "Distributed & Parallel Systems": [
+        "Cloud Computing And Resource Management",
+        "Cloud Data Security Solutions",
+        "Distributed And Parallel Computing Systems",
+        "Distributed Sensor Networks And Detection Algorithms",
+        "Distributed Systems And Fault Tolerance",
+        "Embedded Systems Design Techniques",
+        "Parallel Computing and Optimization Techniques",
+        "Physical Unclonable Functions Pufs And Hardware Security",
+        "Real-time Systems Scheduling",
+        "Service-oriented Architecture And Web Services"
       ]
     },
-    "Security and Privacy": {
-      "Cybersecurity": [
-        "Cryptography",
-        "Network Security",
-        "Malware Analysis",
-        "Intrusion Detection",
-        "Privacy-Preserving Computing",
-        "Blockchain"
-      ]
-    },
-    "Data and Software Engineering": {
-      "Data Science": [
-        "Data Mining",
-        "Big Data",
-        "Database Systems",
-        "Information Retrieval"
+    "Theory & Software": {
+      "Algorithms & Theory": [
+        "Advanced Algebra And Logic",
+        "Advanced Clustering Algorithms Research",
+        "Advanced Graph Neural Networks",
+        "Advanced Graph Theory Research",
+        "Advanced Multi-objective Optimization Algorithms",
+        "Advanced Steganography And Watermarking Techniques",
+        "Age Of Information Optimization",
+        "Complexity And Algorithms In Graphs",
+        "Computability Logic AI Algorithms",
+        "Computer Graphics And Visualization Techniques",
+        "Constraint Satisfaction And Optimization",
+        "Cryptographic Implementations And Security",
+        "Cryptography And Data Security",
+        "Cryptography And Residue Arithmetic",
+        "Data Management And Algorithms",
+        "Data Mining Algorithms And Applications",
+        "Distributed Sensor Networks And Detection Algorithms",
+        "Evolutionary Algorithms And Applications",
+        "Formal Methods In Verification",
+        "Fuzzy Logic And Control Systems",
+        "Graph Labeling And Dimension Problems",
+        "Graph Theory and Algorithms",
+        "Logic Programming And Type Systems",
+        "Logic Reasoning And Knowledge",
+        "Machine Learning And Algorithms",
+        "Matrix Theory And Algorithms",
+        "Metaheuristic Optimization Algorithms Research",
+        "Network Packet Processing And Optimization",
+        "Numerical Methods And Algorithms",
+        "Optimization And Variational Analysis",
+        "Parallel Computing and Optimization Techniques",
+        "Quantum-dot Cellular Automata",
+        "Rough Sets And Fuzzy Logic",
+        "Semigroups And Automata Theory",
+        "Stochastic Gradient Optimization Techniques",
+        "Topological And Geometric Data Analysis"
       ],
       "Software Engineering": [
-        "Software Testing",
-        "Formal Verification",
-        "Formal Methods",
-        "DevOps",
-        "Human-Computer Interaction"
-      ]
-    },
-    "Theory and Scientific Computing": {
-      "Algorithms and Theory": [
-        "Computational Complexity",
-        "Graph Theory",
-        "Combinatorial Optimization",
-        "Quantum Computing"
-      ],
-      "Bioinformatics": [
-        "Computational Biology",
-        "Genomics",
-        "Biomedical Informatics"
-      ],
-      "Computer Graphics": [
-        "Virtual Reality",
-        "Augmented Reality",
-        "3D Reconstruction"
+        "Advanced Software Engineering Methodologies",
+        "Distributed Systems And Fault Tolerance",
+        "Formal Methods In Verification",
+        "Logic Programming And Type Systems",
+        "Model-driven Software Engineering Techniques",
+        "Open Source Software Innovations",
+        "Security And Verification In Computing",
+        "Software Engineering Research",
+        "Software Engineering Techniques And Practices",
+        "Software Reliability And Analysis Research",
+        "Software System Performance And Reliability",
+        "Software Testing and Debugging Techniques",
+        "Software-defined Networks And 5G",
+        "Teaching And Learning Programming",
+        "VLSI And Analog Circuit Testing"
       ]
     }
   }
