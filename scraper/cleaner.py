@@ -62,6 +62,7 @@ def normalize_field(raw_field: str, aliases: dict[str, str]) -> str:
     cleaned = EMAIL_RE.sub("", cleaned)
     cleaned = URL_RE.sub("", cleaned)
     cleaned = re.sub(r"[^A-Za-z0-9\s\-&/]", "", cleaned).strip()
+    cleaned = re.sub(r"^and\s+", "", cleaned, flags=re.IGNORECASE).strip()
     if not cleaned or len(cleaned) < 2:
         return ""
     key = cleaned.lower()
