@@ -6,7 +6,8 @@ Generates full network overviews and ego-centric subgraphs in PNG format.
 import os
 import re
 from typing import Any, Optional
-
+import matplotlib 
+matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import networkx as nx
 
