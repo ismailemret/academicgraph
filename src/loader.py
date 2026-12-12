@@ -176,31 +176,28 @@ def load_academicians(
 
 
 def load_field_hierarchy(path: str | Path = "data/field_hierarchy.json") -> dict[str, list[str]]:
-    """
-    Bonus (Alan Hiyerarsisi): data/field_hierarchy.json dosyasini okur ve
-    her alt alan icin ust kategori zincirini (child -> [parent, root]) dondurur.
-    Dosya yoksa bos sozluk dondurur (geriye donuk uyumluluk).
-    """
+    """Alan hiyerarsisini yukler ve her alan icin [en_yakin_ebeveyn, ..., kok] listesi dondurur."""
     file_path = Path(path)
     if not file_path.exists():
         return {}
-
     with file_path.open("r", encoding="utf-8-sig") as f:
         payload = json.load(f)
-
     taxonomy = payload.get("taxonomy", payload) if isinstance(payload, dict) else {}
-    ancestors_map: dict[str, list[str]] = {}
+    result: dict[str, list[str]] = {}
 
-    for root_domain, branches in taxonomy.items():
-        ancestors_map.setdefault(root_domain, [])
-        if isinstance(branches, dict):
-            for branch, leaves in branches.items():
-                ancestors_map[branch] = [root_domain]
-                if isinstance(leaves, list):
-                    for leaf in leaves:
-                        ancestors_map[leaf] = [branch, root_domain]
+    def _walk(node: Any, ancestors: list[str]) -> None:
+        if isinstance(node, dict):
+            for key, val in node.items():
+                if ancestors:
+                    result[key] = list(ancestors)
+                _walk(val, [key] + ancestors)
+        elif isinstance(node, list):
+            for item in node:
+                if isinstance(item, str) and ancestors:
+                    result[item] = list(ancestors)
 
-    return ancestors_map
+    _walk(taxonomy, [])
+    return result
 
 
 if __name__ == "__main__":
