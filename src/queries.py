@@ -36,6 +36,7 @@ class QueryEngine:
         field_graph: Any,
         uni_field_graph: Any,
         university_aliases: Optional[Dict[str, str]] = None,
+        hierarchy: Optional[Any] = None,
     ) -> None:
         self.academicians = academicians
         self.bipartite_graph = bipartite_graph
@@ -43,6 +44,7 @@ class QueryEngine:
         self.field_graph = field_graph
         self.uni_field_graph = uni_field_graph
         self.university_aliases: Dict[str, str] = university_aliases or {}
+        self.hierarchy = hierarchy
 
         self._acad_by_name: Dict[str, Any] = {}
         self._acad_by_id: Dict[str, Any] = {}
@@ -399,8 +401,8 @@ class QueryEngine:
         top_n: int = 10,
     ) -> List[Dict[str, Any]]:
         """
-        Rank candidate advisors by Jaccard similarity against user interest fields,
-        optionally restricted to a single university (supports canonical names and aliases).
+        Rank candidate advisors against user interest fields using exact Jaccard
+        similarity or hierarchical taxonomy weights when FieldHierarchy is provided.
         """
         query_norm_map = {_norm(f): f.strip() for f in interest_fields if f.strip()}
         if not query_norm_map:
@@ -416,20 +418,58 @@ class QueryEngine:
                 continue
 
             raw_fields = self._get_attr(acad, "fields", [])
-            acad_norm_set = {_norm(f) for f in raw_fields}
-            sim = self.jaccard(query_set, acad_norm_set)
-            if sim > 0:
-                matched = [f for f in raw_fields if _norm(f) in query_set]
-                candidates.append(
-                    {
-                        "name": self._get_attr(acad, "name"),
-                        "title": self._get_attr(acad, "title"),
-                        "university": uni,
-                        "score": round(sim, 4),
-                        "matched_fields": sorted(set(matched)),
-                        "all_fields": list(raw_fields),
-                    }
-                )
+            if not raw_fields:
+                continue
+
+            if self.hierarchy is None:
+                acad_norm_set = {_norm(f) for f in raw_fields}
+                sim = self.jaccard(query_set, acad_norm_set)
+                if sim > 0:
+                    matched = sorted({f for f in raw_fields if _norm(f) in query_set})
+                    candidates.append(
+                        {
+                            "name": self._get_attr(acad, "name"),
+                            "title": self._get_attr(acad, "title"),
+                            "university": uni,
+                            "score": round(sim, 4),
+                            "matched_fields": matched,
+                            "all_fields": list(raw_fields),
+                        }
+                    )
+            else:
+                weighted_intersection = 0.0
+                matched_notes: Dict[str, tuple[float, str]] = {}
+                for target_display in query_norm_map.values():
+                    best_w = 0.0
+                    best_field = ""
+                    for acad_fld in raw_fields:
+                        w = self.hierarchy.relation_weight(target_display, acad_fld, decay=0.5)
+                        if w > best_w:
+                            best_w = w
+                            best_field = acad_fld
+                    if best_w > 0.0:
+                        weighted_intersection += best_w
+                        label = best_field if best_w == 1.0 else f"{best_field} (~{target_display})"
+                        prev = matched_notes.get(best_field)
+                        if prev is None or best_w > prev[0]:
+                            matched_notes[best_field] = (best_w, label)
+
+                if weighted_intersection > 0.0:
+                    union_size = len(raw_fields) + len(query_norm_map) - weighted_intersection
+                    sim = weighted_intersection / union_size if union_size > 0 else 0.0
+                    matched = [
+                        lbl for _, lbl in sorted(matched_notes.values(), key=lambda x: (-x[0], x[1]))
+                    ]
+                    candidates.append(
+                        {
+                            "name": self._get_attr(acad, "name"),
+                            "title": self._get_attr(acad, "title"),
+                            "university": uni,
+                            "score": round(sim, 4),
+                            "matched_fields": matched,
+                            "all_fields": list(raw_fields),
+                        }
+                    )
 
         candidates.sort(key=lambda x: (-x["score"], x["name"]))
         return candidates[:top_n]

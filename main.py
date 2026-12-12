@@ -11,6 +11,7 @@ from typing import Any, Dict, List, Tuple
 
 from src.cli import run_cli
 from src.graph import AcademicNetwork, UndirectedGraph
+from src.models import FieldHierarchy
 from src.queries import QueryEngine, _norm
 from src.visualizer import NetworkVisualizer
 
@@ -126,6 +127,9 @@ def load_system() -> QueryEngine:
 
     network = AcademicNetwork(academicians)
     g_bip, g_sim, g_fld, g_uni = _project_u2_network_for_queries(network)
+    hierarchy_path = os.path.join("data", "field_hierarchy.json")
+    hierarchy = FieldHierarchy.from_json(hierarchy_path) if os.path.exists(hierarchy_path) else None
+
     return QueryEngine(
         academicians,
         g_bip,
@@ -133,6 +137,7 @@ def load_system() -> QueryEngine:
         g_fld,
         g_uni,
         university_aliases=alias_map,
+        hierarchy=hierarchy,
     )
 
 
