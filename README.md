@@ -76,3 +76,13 @@ python -m tests.benchmark
 9. **Nadir Araştırma Alanları (`Q9`):** Yalnızca 1 veya 2 üniversitede çalışılan niş CS konuları.
 10. **Hiyerarşik Danışman Önerisi (`Q10`):** `FieldHierarchy` (`decay = 0.5`) anlamsal yakınlık ağırlıkları ve isteğe bağlı üniversite filtresiyle danışman sıralaması.
 11. **Ağ Görselleştirme:** Genel ağ görünümü (`max_nodes=150`) ve seçilen düğüm için 1-komşuluk ego alt grafının `outputs/` dizinine 200 DPI PNG olarak dışa aktarımı (`src/visualizer.py`).
+
+---
+
+## Alan Arama Kapsamı ve Örnek Girdiler
+
+- **Spesifik Araştırma Alanı Araması (`Q1` — Alana Göre Listele):** Doğrudan veri setindeki **203 spesifik Bilgisayar Bilimleri konusu** üzerinde (büyük/küçük harf duyarsız) birebir arama yapar. Geçerli tüm konu adları `data/field_hierarchy.json` dosyasında yer alır.
+  - *Örnek `Q1` Girdileri:* `Advanced Neural Network Applications`, `Natural Language Processing Techniques`, `Topic Modeling`, `Medical Image Segmentation Techniques`, `Cryptography And Data Security`
+- **Üst Başlık / Taksonomi Tabanlı Arama (`Q10` — Danışman Önerisi):** `data/field_hierarchy.json` taksonomisi üzerinden hem spesifik konuları hem de genel üst kategorileri (`decay = 0.5` anlamsal yakınlık ağırlığıyla) destekler.
+  - *Örnek `Q10` Girdileri:* `machine learning, deep learning`, `artificial intelligence, computer vision`, `cybersecurity, cryptography`
+- **Örnek Akademisyenler (`Q1`, `Q2`, `Q5`):** `H. Altay Guvenir`, `A. Ercument Cicek`, `Selim Aksoy`, `Geoffrey E. Hinton`, `Yann LeCun`, `Sinan Kalkan`, `Berrin A. Yanikoglu`
