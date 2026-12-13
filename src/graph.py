@@ -151,13 +151,13 @@ class AcademicNetwork:
         self.universities: dict[str, University] = {}
         self.fields: dict[str, Field] = {}
 
-        # 1. Academician-Field Graph (bipartite, unweighted)
+        # Academician-field links form an unweighted bipartite graph.
         self.acad_field_graph = UndirectedGraph("Academician-Field", weighted=False)
-        # 2. Academician Similarity Graph (weighted by Jaccard index)
+        # Similarity edges are weighted by the Jaccard score.
         self.acad_similarity_graph = UndirectedGraph("Academician-Similarity", weighted=True)
-        # 3. Field Co-occurrence Graph (weighted by shared academician count)
+        # Field co-occurrence edges are weighted by shared academician count.
         self.field_graph = UndirectedGraph("Field-Cooccurrence", weighted=True)
-        # 4. University-Field Graph (bipartite, weighted by active academician count)
+        # University-field edges are weighted by the number of related academics.
         self.uni_field_graph = UndirectedGraph("University-Field", weighted=True)
 
         self._build_entities_and_graphs()
@@ -216,6 +216,7 @@ class AcademicNetwork:
             for f1, f2 in combinations(acad.fields, 2):
                 self.field_graph.add_edge(f1, f2, weight=1.0, increment=True)
 
+        # The inverted index groups pairs of academics who share each field.
         shared_counts: dict[tuple[str, str], int] = defaultdict(int)
         for fld_name in self.fields:
             f_key = self.field_key(fld_name)

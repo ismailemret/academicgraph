@@ -9,7 +9,7 @@ from src.queries import QueryEngine
 
 
 def _build_test_graphs(academicians):
-    """Build lightweight adjacency dicts for unit testing."""
+    """Build lightweight adjacency dictionaries for QueryEngine tests."""
     bipartite = {}
     similarity = {}
     field_graph = {}

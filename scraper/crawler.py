@@ -1,8 +1,8 @@
 """
-Universite Web Sayfasi Kaziyici (BeautifulSoup & Selenium) - Uye 1.
-- Statik HTML bolum sayfalarini Requests + BeautifulSoup ile kazir.
-- Dinamik (JavaScript ile yuklenen) sayfalari Selenium (Headless Chrome) ile kazir.
-- KVKK geregi e-posta, telefon, ofis ve fotograf URL'leri kesinlikle kaydedilmez.
+University webpage scraper using BeautifulSoup and Selenium.
+- Scrapes static department pages with Requests and BeautifulSoup.
+- Scrapes JavaScript-rendered pages with Selenium and headless Chrome.
+- Does not store personal data such as email, phone, office, or photo URLs.
 """
 
 from __future__ import annotations
@@ -45,7 +45,7 @@ TITLE_RE = re.compile(rf"^({'|'.join(TITLE_PATTERNS)})\s+", re.IGNORECASE)
 
 
 def fetch_html_bs4(url: str, timeout: int = 15) -> str:
-    """Requests + BeautifulSoup icin ham HTML icerigini getirir (SSL toleransli)."""
+    """Fetch raw HTML for Requests and BeautifulSoup with SSL verification disabled."""
     resp = requests.get(url, headers=HEADERS, timeout=timeout, verify=False)
     resp.raise_for_status()
     resp.encoding = resp.apparent_encoding or "utf-8"
@@ -53,7 +53,7 @@ def fetch_html_bs4(url: str, timeout: int = 15) -> str:
 
 
 def fetch_html_selenium(url: str, wait_sec: float = 4.0) -> str:
-    """Dinamik (JavaScript) sayfalar icin Headless Chrome Selenium ile HTML getirir."""
+    """Fetch HTML from dynamic JavaScript pages using headless Chrome and Selenium."""
     from selenium import webdriver
     from selenium.webdriver.chrome.options import Options
 
@@ -74,7 +74,7 @@ def fetch_html_selenium(url: str, wait_sec: float = 4.0) -> str:
 
 
 def split_title_and_name(full_text: str) -> tuple[str, str]:
-    """'Prof. Dr. Ahmet Yilmaz' metnini ('Prof. Dr.', 'Ahmet Yilmaz') olarak ayirir."""
+    """Split text such as 'Prof. Dr. Ahmet Yilmaz' into title and name."""
     clean = " ".join(full_text.split()).strip()
     match = TITLE_RE.match(clean)
     if match:
@@ -84,9 +84,8 @@ def split_title_and_name(full_text: str) -> tuple[str, str]:
 
 def parse_bilkent_cs(html: str) -> list[dict[str, Any]]:
     """
-    Bilkent CS (/faculty-members) sayfasini BeautifulSoup ile ayristirir.
-    Email, Office ve Phone bilgilerini filtreleyerek yalnizca ad, unvan ve
-    arastirma alanlarini dondurur.
+    Parse the Bilkent CS (/faculty-members) page with BeautifulSoup.
+    Filter contact details and return only names, titles, and research fields.
     """
     soup = BeautifulSoup(html, "html.parser")
     results: list[dict[str, Any]] = []
@@ -105,7 +104,7 @@ def parse_bilkent_cs(html: str) -> list[dict[str, Any]]:
         if not title or not name or len(name.split()) < 2 or name.lower() in seen_names:
             continue
 
-        # KVKK: Email, Office, Phone, Homepage parcalarini atla; arastirma alanlarini al
+        # Do not treat contact details as research fields.
         research_chunks: list[str] = []
         for part in parts[1:]:
             lower = part.lower()
@@ -151,7 +150,7 @@ def crawl_university_page(
     department: str = "Computer Engineering",
     use_selenium: bool = False,
 ) -> list[dict[str, Any]]:
-    """Tek bir bolum sayfasini kazir (BS4 veya Selenium secenekli)."""
+    """Scrape one department page using BeautifulSoup or Selenium."""
     try:
         html = fetch_html_selenium(url) if use_selenium else fetch_html_bs4(url)
         if "bilkent.edu.tr" in url:
@@ -163,9 +162,7 @@ def crawl_university_page(
 
 
 def run_web_crawls(output_path: str | Path = "data/raw/web_scraped_raw.json") -> list[dict[str, Any]]:
-    """
-    BeautifulSoup ve Selenium destekli web kazima hattini calistirir.
-    """
+    """Run the web-scraping pipeline with BeautifulSoup and Selenium support."""
     collected: list[dict[str, Any]] = []
 
     url_bilkent = "https://w3.cs.bilkent.edu.tr/faculty-members"

@@ -174,6 +174,7 @@ def compute_similarities_inverted_index(
         for fld in acad.fields:
             field_to_indices[fld].append(idx)
 
+    # Count only pairs sharing a field instead of scanning every possible pair.
     shared_counts: dict[tuple[int, int], int] = defaultdict(int)
     for indices in field_to_indices.values():
         for i, j in combinations(indices, 2):
@@ -274,6 +275,7 @@ def rank_advisors(
             if not acad.fields:
                 continue
 
+            # Add the closest taxonomy match for each target field to the score.
             weighted_intersection = 0.0
             matched_notes: dict[str, tuple[float, str]] = {}
 
@@ -349,6 +351,7 @@ def detect_academic_communities(
         key=lambda members: (-len(members), members[0]),
     )
 
+    # Sort communities deterministically by size and member name.
     community_details: list[dict[str, Any]] = []
     cross_uni_count = 0
 

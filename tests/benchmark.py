@@ -42,6 +42,7 @@ def measure_pair(academicians: list[Academician]) -> tuple[float, float, int]:
     res_inv = compute_similarities_inverted_index(academicians)
     t_inv = time.perf_counter() - t1
 
+    # Confirm both methods return the same number of pairs before comparing timings.
     assert len(res_naive) == len(res_inv), "Mismatch between naive and inverted index outputs!"
     return t_naive, t_inv, len(res_inv)
 

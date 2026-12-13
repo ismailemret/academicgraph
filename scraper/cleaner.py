@@ -1,10 +1,10 @@
 """
-Veri Temizleme ve Normalizasyon Modulu (Uye 1).
-- data/raw/ altindaki tum ham JSON ciktilarini birlestirir.
-- Universite adlarini data/universities.json kanonik isimlerine esler.
-- Calisma alanlarini data/field_aliases.json ile normalize eder.
-- Kisisel verileri (e-posta, telefon, fotograf URL) ayiklar.
-- Final data/processed/academicians.json ve academicians.csv dosyalarini uretir.
+Data cleaning and normalization module.
+- Merges raw JSON files from data/raw/.
+- Maps university names to canonical names in data/universities.json.
+- Normalizes research fields using data/field_aliases.json.
+- Removes personal data such as email addresses, phone numbers, and photo URLs.
+- Writes the final data/processed/academicians.json and academicians.csv files.
 """
 
 from __future__ import annotations
@@ -24,7 +24,7 @@ URL_RE = re.compile(r"https?://\S+|www\.\S+")
 
 
 def normalize_ascii_text(text: str) -> str:
-    """Turkce ve aksanli karakterleri ASCII karsiliklarina cevirir."""
+    """Convert Turkish and accented characters to their ASCII equivalents."""
     tr_map = str.maketrans(
         "\u00e7\u011f\u0131\u00f6\u015f\u00fc\u00c7\u011e\u0130\u00d6\u015e\u00dc",
         "cgiosuCGIOSU",
@@ -36,7 +36,7 @@ def normalize_ascii_text(text: str) -> str:
 
 
 def load_field_aliases(path: str | Path = "data/field_aliases.json") -> dict[str, str]:
-    """Harici alan esanlamlilar sozlugunu yukler."""
+    """Load the external research-field alias mapping."""
     file_path = Path(path)
     if not file_path.exists():
         return {}
@@ -46,7 +46,7 @@ def load_field_aliases(path: str | Path = "data/field_aliases.json") -> dict[str
 
 
 def build_university_lookup(universities: list[dict[str, Any]]) -> dict[str, str]:
-    """Kanonik isim ve tum alias'lardan canonical_name'e esleme tablosu kurar."""
+    """Map canonical university names and aliases to canonical names."""
     lookup: dict[str, str] = {}
     for uni in universities:
         canonical = uni["canonical_name"].strip()
@@ -57,7 +57,7 @@ def build_university_lookup(universities: list[dict[str, Any]]) -> dict[str, str
 
 
 def normalize_field(raw_field: str, aliases: dict[str, str]) -> str:
-    """Calisma alani etiketini temizler ve kanonik hale getirir."""
+    """Clean and canonicalize a research-field label."""
     cleaned = normalize_ascii_text(raw_field)
     cleaned = EMAIL_RE.sub("", cleaned)
     cleaned = URL_RE.sub("", cleaned)
@@ -78,7 +78,7 @@ def clean_and_merge_raw_data(
     output_json: str | Path = "data/processed/academicians.json",
     output_csv: str | Path = "data/processed/academicians.csv",
 ) -> list[dict[str, Any]]:
-    """Ham dosyalari temizleyip birlestirir ve final JSON + CSV ciktilarini yazar."""
+    """Clean and merge raw files, then write the final JSON and CSV outputs."""
     universities = load_universities(universities_path)
     uni_lookup = build_university_lookup(universities)
     field_aliases = load_field_aliases(aliases_path)
@@ -137,6 +137,7 @@ def clean_and_merge_raw_data(
             title = normalize_ascii_text(str(item.get("title", "")))
             dept = normalize_ascii_text(str(item.get("department", ""))) or "Computer Engineering"
 
+            # Merge fields from duplicate person-institution records into one record.
             dedup_key = (raw_name.lower(), canonical_uni)
             if dedup_key in merged:
                 existing = merged[dedup_key]

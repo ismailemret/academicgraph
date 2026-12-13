@@ -1,8 +1,7 @@
 """
-OpenAlex API Veri Cekici (Uye 1).
-41 universite icin OpenAlex uzerinden Computer Science / Computer Engineering
-akademisyenlerini ve standart CS kavramlarini (x_concepts + subfield) ceker.
-Kisisel veri (e-posta, telefon, fotograf) kesinlikle toplanmaz.
+OpenAlex API data harvester.
+Fetches Computer Science / Computer Engineering academics and related CS topics
+(x_concepts and subfields) for 41 universities. No personal data is collected.
 """
 
 from __future__ import annotations
@@ -42,7 +41,7 @@ def resolve_institution_id(
     canonical_name: str,
     aliases: list[str],
 ) -> str | None:
-    """Universite adi veya alias listesi ile OpenAlex Institution ID bulur."""
+    """Find an OpenAlex institution ID using a university name or its aliases."""
     candidates = [canonical_name] + aliases
     for query in candidates:
         try:
@@ -70,7 +69,7 @@ def fetch_authors_for_institution(
     institution_id: str,
     max_authors: int = 35,
 ) -> list[dict[str, Any]]:
-    """Belirli bir OpenAlex kurum ID'si icin CS alanindaki akademisyenleri ceker."""
+    """Fetch Computer Science academics for a specific OpenAlex institution ID."""
     records: list[dict[str, Any]] = []
     try:
         params = {
@@ -90,7 +89,7 @@ def fetch_authors_for_institution(
 
             fields: list[str] = []
 
-            # 1. Oncelik: Yalnizca Computer Science (field.id == 17) altindaki spesifik arastirma konulari
+            # Keep specific Computer Science topics and exclude generic labels.
             for topic in author.get("topics", []):
                 field_id = str(topic.get("field", {}).get("id", ""))
                 if not (field_id == CS_FIELD_ID or field_id.endswith(f"/{CS_FIELD_ID}")):
@@ -126,7 +125,7 @@ def run_openalex_harvest(
     max_per_uni: int = 30,
     delay_sec: float = 0.2,
 ) -> list[dict[str, Any]]:
-    """41 universitenin tamamini OpenAlex uzerinden tarar ve ham JSON kaydeder."""
+    """Harvest records for all 41 universities and save them as raw JSON."""
     universities = load_universities(universities_path)
     out_file = Path(output_path)
     out_file.parent.mkdir(parents=True, exist_ok=True)

@@ -167,6 +167,7 @@ def run_cli(engine: QueryEngine, visualizer: Optional[NetworkVisualizer] = None)
 
             elif choice == "11":
                 g_choice = input("Graf seçin [1: Akademisyen-Alan, 2: Benzerlik, 3: Alan, 4: Üniversite-Alan]: ").strip()
+                # Map each menu choice to a graph and output filename.
                 g_map = {
                     "1": (engine.bipartite_graph, "Akademisyen-Alan Ağı", "overview_bipartite.png"),
                     "2": (engine.similarity_graph, "Akademisyen Benzerlik Ağı", "overview_similarity.png"),

@@ -1,7 +1,7 @@
 """
-Veri yukleme ve dogrulama katmani (Uye 1).
-JSON ve CSV dosyalarini okur, eksik/hatali kayitlari raporlar ve
-gecerli akademisyen kayitlarini dondurur.
+Data loading and validation layer.
+Reads JSON and CSV files, reports missing or invalid records, and returns valid
+academic records.
 """
 
 from __future__ import annotations
@@ -15,7 +15,7 @@ from typing import Any
 
 @dataclass
 class LoadReport:
-    """Dosya yukleme sirasinda tespit edilen istatistik ve hata raporu."""
+    """Statistics and errors collected while loading a data file."""
 
     source_path: str
     total_rows: int = 0
@@ -42,7 +42,7 @@ class LoadReport:
 
 
 def load_universities(path: str | Path = "data/universities.json") -> list[dict[str, Any]]:
-    """41 universitenin kanonik isim ve alias tanimlarini yukler."""
+    """Load canonical university names and aliases from the university registry."""
     file_path = Path(path)
     if not file_path.exists():
         raise FileNotFoundError(f"Universite dosyasi bulunamadi: {file_path}")
@@ -58,7 +58,7 @@ def load_universities(path: str | Path = "data/universities.json") -> list[dict[
 
 
 def _validate_record(raw: dict[str, Any], index: int, report: LoadReport) -> dict[str, Any] | None:
-    """Tek bir akademisyen kaydini dogrular ve standart sozluk formatina getirir."""
+    """Validate one academic record and normalize it to a standard dictionary."""
     if not isinstance(raw, dict):
         report.add_error(index, "Kayit sozluk (dict) formatinda degil.")
         return None
@@ -77,7 +77,7 @@ def _validate_record(raw: dict[str, Any], index: int, report: LoadReport) -> dic
     else:
         fields = []
 
-    # Tekrarsiz alan listesi (sirayi koruyarak)
+    # Remove duplicates while preserving the original field order.
     unique_fields = list(dict.fromkeys(fields))
 
     if not name:
@@ -101,7 +101,7 @@ def _validate_record(raw: dict[str, Any], index: int, report: LoadReport) -> dic
 
 
 def _to_model_objects(records: list[dict[str, Any]]) -> list[Any]:
-    """src.models.Academician tanimliysa nesneye donusturur, yoksa dict listesi dondurur."""
+    """Convert records to Academician objects when available; otherwise return dictionaries."""
     try:
         from src.models import Academician  # type: ignore
 
@@ -128,15 +128,15 @@ def load_academicians(
     verbose: bool = True,
 ) -> tuple[list[Any], LoadReport]:
     """
-    JSON veya CSV dosyasindan akademisyen kayitlarini yukler.
+    Load academic records from a JSON or CSV file.
 
     Args:
-        path: Okunacak .json veya .csv dosya yolu.
-        as_models: True ise src.models.Academician nesnelerine donusturur.
-        verbose: True ise yukleme raporunu konsola yazdirir.
+        path: Path to the .json or .csv file.
+        as_models: Convert records to src.models.Academician objects when True.
+        verbose: Print the loading report when True.
 
     Returns:
-        (gecerli_kayitlar, LoadReport) ikilisi.
+        A pair of (valid_records, LoadReport).
     """
     file_path = Path(path)
     if not file_path.exists():
@@ -176,7 +176,7 @@ def load_academicians(
 
 
 def load_field_hierarchy(path: str | Path = "data/field_hierarchy.json") -> dict[str, list[str]]:
-    """Alan hiyerarsisini yukler ve her alan icin [en_yakin_ebeveyn, ..., kok] listesi dondurur."""
+    """Load field ancestry lists ordered from the nearest parent to the root."""
     file_path = Path(path)
     if not file_path.exists():
         return {}

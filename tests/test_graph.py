@@ -59,6 +59,7 @@ class TestAcademicNetwork(unittest.TestCase):
         self.network = AcademicNetwork(self.sample_academicians)
 
     def test_four_graphs_structure_and_weights(self) -> None:
+        # Verify node counts, edge counts, and weights for all four graph types.
         g1 = self.network.acad_field_graph
         self.assertEqual(g1.node_count(), 9)
         self.assertEqual(g1.edge_count(), 7)

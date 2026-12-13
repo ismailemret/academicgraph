@@ -1,8 +1,4 @@
-"""
-Application entry point for the Academic Expertise Network project.
-Loads university metadata and processed academician records, builds the
-four undirected graphs via U2's AcademicNetwork, and launches the CLI.
-"""
+# Application entry point: load the data and network, then launch the interactive CLI.
 
 import json
 import os
@@ -93,6 +89,7 @@ def _project_u2_network_for_queries(
     g_sim = UndirectedGraph("Academician-Similarity", weighted=True)
     g_uni = UndirectedGraph("University-Field", weighted=True)
 
+    # The query layer uses names, so map academician IDs from the U2 graph to names.
     id_to_name: Dict[str, str] = {}
     for acad in network.academicians:
         id_to_name[acad.acad_id] = acad.name

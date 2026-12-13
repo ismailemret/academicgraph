@@ -81,7 +81,7 @@ class NetworkVisualizer:
             g, pos, node_size=node_sizes, node_color="#2b6cb0", alpha=0.85
         )
 
-        # Label only high-degree hubs to prevent overlapping text clutter
+        # Label only high-degree nodes to reduce overlap.
         label_threshold = sorted(degrees.values(), reverse=True)[min(25, len(degrees) - 1)]
         labels = {n: str(n) for n, d in degrees.items() if d >= label_threshold}
         nx.draw_networkx_labels(g, pos, labels=labels, font_size=8)

@@ -111,7 +111,7 @@ class QueryEngine:
         union = fields_a | fields_b
         return len(fields_a & fields_b) / len(union) if union else 0.0
 
-    # --- Query 1: Basic Lookups ---
+    # Query 1: Basic lookups
     def list_by_field(self, field_name: str) -> List[Dict[str, Any]]:
         """Return all academicians working in the given research field."""
         target = _norm(field_name)
@@ -161,7 +161,7 @@ class QueryEngine:
                 )
         return results
 
-    # --- Query 2: Shortest Path via BFS on Academician-Field Graph ---
+    # Query 2: BFS shortest path in the academician-field graph
     def shortest_path_bfs(self, source_name: str, target_name: str) -> Optional[List[str]]:
         """
         Find the shortest path between two academicians in the bipartite
@@ -185,6 +185,7 @@ class QueryEngine:
             return None
 
         queue = deque([start_node])
+        # The parent map tracks visited nodes and reconstructs the path.
         visited = {start_node: None}
 
         while queue:
@@ -204,7 +205,7 @@ class QueryEngine:
 
         return []
 
-    # --- Query 3: Degree Centrality ---
+    # Query 3: Degree centrality
     def top_central_nodes(self, top_n: int = 10) -> Dict[str, List[Dict[str, Any]]]:
         """Rank academicians by field count and fields by academician count."""
         acad_degrees = []
@@ -234,7 +235,7 @@ class QueryEngine:
             "top_fields": field_degrees[:top_n],
         }
 
-    # --- Query 4: Connected Components on Similarity Graph ---
+    # Query 4: Connected components in the similarity graph
     def connected_components_summary(self) -> Dict[str, Any]:
         """Analyze connected components in the Academician Similarity graph."""
         nodes = self._nodes(self.similarity_graph)
@@ -266,7 +267,7 @@ class QueryEngine:
             "is_fully_connected": len(components) <= 1,
         }
 
-    # --- Query 5: Top Similar Academicians ---
+    # Query 5: Most similar academics
     def top_similar_academicians(self, academician_name: str, top_n: int = 5) -> Optional[List[Dict[str, Any]]]:
         """Return top-N most similar academicians ranked by Jaccard similarity."""
         target = self._acad_by_name.get(_norm(academician_name))
@@ -296,7 +297,7 @@ class QueryEngine:
         scored.sort(key=lambda x: (-x["similarity"], x["name"]))
         return scored[:top_n]
 
-    # --- Query 6: Strongest Fields per University ---
+    # Query 6: Top fields per university
     def top_fields_per_university(self, top_n: int = 5) -> Dict[str, List[Dict[str, Any]]]:
         """Return top-N research fields by headcount for each university."""
         uni_field_counts: Dict[str, Dict[str, int]] = {}
@@ -312,7 +313,7 @@ class QueryEngine:
             result[uni] = [{"field": f, "academician_count": cnt} for f, cnt in ranked]
         return result
 
-    # --- Query 7: Most Similar University Pairs ---
+    # Query 7: Most similar university pairs
     def most_similar_universities(self, top_n: int = 10) -> List[Dict[str, Any]]:
         """Rank university pairs by Jaccard similarity of their aggregate field sets."""
         uni_profiles: Dict[str, set] = {}
@@ -338,7 +339,7 @@ class QueryEngine:
         pairs.sort(key=lambda x: (-x["similarity"], x["university_1"], x["university_2"]))
         return pairs[:top_n]
 
-    # --- Query 8: Cross-University Collaboration Recommendations ---
+    # Query 8: Cross-university collaboration recommendations
     def cross_university_collaborations(self, top_n: int = 10) -> List[Dict[str, Any]]:
         """Rank academician pairs from different universities by Jaccard similarity."""
         pairs = []
@@ -368,7 +369,7 @@ class QueryEngine:
         pairs.sort(key=lambda x: (-x["similarity"], x["academician_1"], x["academician_2"]))
         return pairs[:top_n]
 
-    # --- Query 9: Rare Research Fields ---
+    # Query 9: Rare research fields
     def rare_fields(self, max_universities: int = 2) -> List[Dict[str, Any]]:
         """Identify fields studied at at most max_universities institutions."""
         field_unis: Dict[str, set] = {}
@@ -393,7 +394,7 @@ class QueryEngine:
         rare.sort(key=lambda x: (x["university_count"], -x["academician_count"], x["field"]))
         return rare
 
-    # --- Query 10: Advisor Recommendation ---
+    # Query 10: Advisor recommendations
     def recommend_advisors(
         self,
         interest_fields: List[str],
@@ -437,6 +438,7 @@ class QueryEngine:
                         }
                     )
             else:
+                # Weight taxonomy matches according to their distance.
                 weighted_intersection = 0.0
                 matched_notes: Dict[str, tuple[float, str]] = {}
                 for target_display in query_norm_map.values():

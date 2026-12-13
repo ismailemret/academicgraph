@@ -1,6 +1,4 @@
-"""
-Veri yukleme, dogrulama ve temizleme katmani birim testleri (Uye 1).
-"""
+"""Unit tests for the data loading, validation, and cleaning pipeline."""
 
 import json
 import tempfile
@@ -26,6 +24,7 @@ class TestDataPipeline(unittest.TestCase):
             self.assertTrue(len(rec["fields"]) >= 1)
 
     def test_loader_reports_invalid_rows(self) -> None:
+        # Invalid rows in the temporary input must be reflected in the report.
         sample = [
             {"id": "1", "name": "Valid User", "title": "Prof. Dr.", "university": "Bursa Technical University", "department": "CENG", "fields": ["Machine Learning"]},
             {"id": "2", "name": "", "university": "Bursa Technical University", "fields": ["AI"]},

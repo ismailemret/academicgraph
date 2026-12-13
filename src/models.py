@@ -186,6 +186,7 @@ class FieldHierarchy:
         canonical = self._canonical.get(field_name.strip().lower())
         if not canonical:
             return {}
+        # BFS records the shortest distance when a node has multiple parent paths.
         distances: dict[str, int] = {}
         queue: deque[tuple[str, int]] = deque([(canonical, 0)])
         while queue:
