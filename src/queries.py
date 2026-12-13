@@ -7,9 +7,19 @@ from collections import deque
 from typing import Any, Dict, List, Optional
 
 
+_TR_ASCII_MAP = str.maketrans({
+    "\u00e7": "c", "\u00c7": "c",
+    "\u011f": "g", "\u011e": "g",
+    "\u0131": "i", "\u0130": "i",
+    "\u00f6": "o", "\u00d6": "o",
+    "\u015f": "s", "\u015e": "s",
+    "\u00fc": "u", "\u00dc": "u",
+})
+
+
 def _norm(text: str) -> str:
-    """Normalize text by trimming, lowercasing, and collapsing whitespace."""
-    return " ".join(text.strip().lower().split())
+    """Normalize text by folding Turkish characters, lowercasing, and collapsing whitespace."""
+    return " ".join(text.translate(_TR_ASCII_MAP).strip().lower().split())
 
 
 class QueryEngine:
@@ -26,6 +36,7 @@ class QueryEngine:
         field_graph: Any,
         uni_field_graph: Any,
         university_aliases: Optional[Dict[str, str]] = None,
+        hierarchy: Optional[Any] = None,
     ) -> None:
         self.academicians = academicians
         self.bipartite_graph = bipartite_graph
@@ -33,11 +44,12 @@ class QueryEngine:
         self.field_graph = field_graph
         self.uni_field_graph = uni_field_graph
         self.university_aliases: Dict[str, str] = university_aliases or {}
+        self.hierarchy = hierarchy
 
         self._acad_by_name: Dict[str, Any] = {}
         self._acad_by_id: Dict[str, Any] = {}
         for acad in academicians:
-            aid = self._get_attr(acad, "id")
+            aid = (self._get_attr(acad, "acad_id") or self._get_attr(acad, "id"))
             name = self._get_attr(acad, "name")
             if aid:
                 self._acad_by_id[aid] = acad
@@ -60,7 +72,10 @@ class QueryEngine:
     def _neighbors(self, graph: Any, node: str) -> Dict[str, float]:
         """Return adjacent nodes and edge weights from a graph instance."""
         if hasattr(graph, "get_neighbors"):
-            res = graph.get_neighbors(node)
+            try:
+                res = graph.get_neighbors(node)
+            except KeyError:
+                return {}
             if isinstance(res, dict):
                 return res
             return {n: 1.0 for n in res}
@@ -106,7 +121,7 @@ class QueryEngine:
             if any(_norm(f) == target for f in fields):
                 results.append(
                     {
-                        "id": self._get_attr(acad, "id"),
+                        "id": (self._get_attr(acad, "acad_id") or self._get_attr(acad, "id")),
                         "name": self._get_attr(acad, "name"),
                         "title": self._get_attr(acad, "title"),
                         "university": self._get_attr(acad, "university"),
@@ -121,7 +136,7 @@ class QueryEngine:
         if not acad:
             return None
         return {
-            "id": self._get_attr(acad, "id"),
+            "id": (self._get_attr(acad, "acad_id") or self._get_attr(acad, "id")),
             "name": self._get_attr(acad, "name"),
             "title": self._get_attr(acad, "title"),
             "university": self._get_attr(acad, "university"),
@@ -137,7 +152,7 @@ class QueryEngine:
             if self._resolve_university(uni) == target:
                 results.append(
                     {
-                        "id": self._get_attr(acad, "id"),
+                        "id": (self._get_attr(acad, "acad_id") or self._get_attr(acad, "id")),
                         "name": self._get_attr(acad, "name"),
                         "title": self._get_attr(acad, "title"),
                         "department": self._get_attr(acad, "department"),
@@ -164,8 +179,8 @@ class QueryEngine:
             return [start_label]
 
         nodes = set(self._nodes(self.bipartite_graph))
-        start_node = start_label if start_label in nodes else self._get_attr(src_acad, "id")
-        goal_node = goal_label if goal_label in nodes else self._get_attr(dst_acad, "id")
+        start_node = start_label if start_label in nodes else (self._get_attr(src_acad, "acad_id") or self._get_attr(src_acad, "id"))
+        goal_node = goal_label if goal_label in nodes else (self._get_attr(dst_acad, "acad_id") or self._get_attr(dst_acad, "id"))
         if start_node not in nodes or goal_node not in nodes:
             return None
 
@@ -258,12 +273,12 @@ class QueryEngine:
         if not target:
             return None
 
-        target_id = self._get_attr(target, "id")
+        target_id = (self._get_attr(target, "acad_id") or self._get_attr(target, "id"))
         target_fields = set(self._get_attr(target, "fields", []))
         scored = []
 
         for other in self.academicians:
-            other_id = self._get_attr(other, "id")
+            other_id = (self._get_attr(other, "acad_id") or self._get_attr(other, "id"))
             if other_id == target_id:
                 continue
             other_fields = set(self._get_attr(other, "fields", []))
@@ -386,8 +401,8 @@ class QueryEngine:
         top_n: int = 10,
     ) -> List[Dict[str, Any]]:
         """
-        Rank candidate advisors by Jaccard similarity against user interest fields,
-        optionally restricted to a single university (supports canonical names and aliases).
+        Rank candidate advisors against user interest fields using exact Jaccard
+        similarity or hierarchical taxonomy weights when FieldHierarchy is provided.
         """
         query_norm_map = {_norm(f): f.strip() for f in interest_fields if f.strip()}
         if not query_norm_map:
@@ -403,20 +418,58 @@ class QueryEngine:
                 continue
 
             raw_fields = self._get_attr(acad, "fields", [])
-            acad_norm_set = {_norm(f) for f in raw_fields}
-            sim = self.jaccard(query_set, acad_norm_set)
-            if sim > 0:
-                matched = [f for f in raw_fields if _norm(f) in query_set]
-                candidates.append(
-                    {
-                        "name": self._get_attr(acad, "name"),
-                        "title": self._get_attr(acad, "title"),
-                        "university": uni,
-                        "score": round(sim, 4),
-                        "matched_fields": sorted(set(matched)),
-                        "all_fields": list(raw_fields),
-                    }
-                )
+            if not raw_fields:
+                continue
+
+            if self.hierarchy is None:
+                acad_norm_set = {_norm(f) for f in raw_fields}
+                sim = self.jaccard(query_set, acad_norm_set)
+                if sim > 0:
+                    matched = sorted({f for f in raw_fields if _norm(f) in query_set})
+                    candidates.append(
+                        {
+                            "name": self._get_attr(acad, "name"),
+                            "title": self._get_attr(acad, "title"),
+                            "university": uni,
+                            "score": round(sim, 4),
+                            "matched_fields": matched,
+                            "all_fields": list(raw_fields),
+                        }
+                    )
+            else:
+                weighted_intersection = 0.0
+                matched_notes: Dict[str, tuple[float, str]] = {}
+                for target_display in query_norm_map.values():
+                    best_w = 0.0
+                    best_field = ""
+                    for acad_fld in raw_fields:
+                        w = self.hierarchy.relation_weight(target_display, acad_fld, decay=0.5)
+                        if w > best_w:
+                            best_w = w
+                            best_field = acad_fld
+                    if best_w > 0.0:
+                        weighted_intersection += best_w
+                        label = best_field if best_w == 1.0 else f"{best_field} (~{target_display})"
+                        prev = matched_notes.get(best_field)
+                        if prev is None or best_w > prev[0]:
+                            matched_notes[best_field] = (best_w, label)
+
+                if weighted_intersection > 0.0:
+                    union_size = len(raw_fields) + len(query_norm_map) - weighted_intersection
+                    sim = weighted_intersection / union_size if union_size > 0 else 0.0
+                    matched = [
+                        lbl for _, lbl in sorted(matched_notes.values(), key=lambda x: (-x[0], x[1]))
+                    ]
+                    candidates.append(
+                        {
+                            "name": self._get_attr(acad, "name"),
+                            "title": self._get_attr(acad, "title"),
+                            "university": uni,
+                            "score": round(sim, 4),
+                            "matched_fields": matched,
+                            "all_fields": list(raw_fields),
+                        }
+                    )
 
         candidates.sort(key=lambda x: (-x["score"], x["name"]))
         return candidates[:top_n]

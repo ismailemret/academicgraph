@@ -172,7 +172,8 @@ class FieldHierarchy:
                 for child_name in subtree:
                     hierarchy.add_relation(parent_name, str(child_name))
 
-        for root_name, children in data.items():
+        root_map = data["taxonomy"] if isinstance(data.get("taxonomy"), dict) else data
+        for root_name, children in root_map.items():
             _walk(str(root_name), children)
         return hierarchy
 

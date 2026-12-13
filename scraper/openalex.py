@@ -90,24 +90,16 @@ def fetch_authors_for_institution(
 
             fields: list[str] = []
 
-            # 1. Oncelik: Kisa ve kesisimi yuksek x_concepts (level 1 ve 2)
-            for concept in author.get("x_concepts", []):
-                level = concept.get("level", 0)
-                c_name = (concept.get("display_name") or "").strip()
-                if level in (1, 2) and c_name and c_name.lower() not in GENERIC_EXCLUDE:
-                    if c_name not in fields:
-                        fields.append(c_name)
+            # 1. Oncelik: Yalnizca Computer Science (field.id == 17) altindaki spesifik arastirma konulari
+            for topic in author.get("topics", []):
+                field_id = str(topic.get("field", {}).get("id", ""))
+                if not (field_id == CS_FIELD_ID or field_id.endswith(f"/{CS_FIELD_ID}")):
+                    continue
+                topic_name = (topic.get("display_name") or "").strip()
+                if topic_name and topic_name.lower() not in GENERIC_EXCLUDE and topic_name not in fields:
+                    fields.append(topic_name)
                 if len(fields) >= 5:
                     break
-
-            # 2. Yedek: Topics icindeki subfield etiketleri (kisa uzmanlik alanlari)
-            if len(fields) < 4:
-                for topic in author.get("topics", []):
-                    subfield = (topic.get("subfield", {}).get("display_name") or "").strip()
-                    if subfield and subfield.lower() not in GENERIC_EXCLUDE and subfield not in fields:
-                        fields.append(subfield)
-                    if len(fields) >= 5:
-                        break
 
             if not fields:
                 continue
